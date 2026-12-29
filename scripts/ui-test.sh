@@ -141,6 +141,8 @@ uninstall_app() {
     ui click uninstall.run 5 2> /dev/null || { ui click "app.Mole Test Dummy"; ui click uninstall.run; }
     ui wait prompt.confirm 90; shot uninstall-review
     ui click prompt.confirm; succeeded 180; shot uninstall-result; done_
+    # The full list with every icon must not block the window.
+    ui wait uninstall.search 5; shot uninstall-list 3
     [[ ! -d "/Applications/Mole Test Dummy.app" ]]
     [[ ! -e "$HOME/Library/Application Support/com.example.moledummy" ]]
 }

@@ -1,4 +1,3 @@
-import AppKit
 import MoleCore
 import SwiftUI
 
@@ -114,7 +113,7 @@ private struct AppRow: View {
             HStack(spacing: 12) {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                Image(nsImage: NSWorkspace.shared.icon(forFile: app.path)).resizable().frame(width: 28, height: 28)
+                AppIcon(path: app.path).frame(width: 28, height: 28)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(app.name)
                     Text(app.bundleId ?? app.path).font(.caption).foregroundStyle(.secondary).lineLimit(1)
