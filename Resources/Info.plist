@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleExecutable</key><string>MoleGUI</string>
+    <key>CFBundleIdentifier</key><string>io.github.kodekit.mole-gui</string>
+    <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+    <key>CFBundleName</key><string>Mole GUI</string>
+    <key>CFBundleDisplayName</key><string>Mole GUI</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>__VERSION__</string>
+    <key>CFBundleVersion</key><string>__BUILD__</string>
+    <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+    <key>LSArchitecturePriority</key><array><string>x86_64</string></array>
+    <key>LSMinimumSystemVersion</key><string>26.0</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSPrincipalClass</key><string>NSApplication</string>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>Mole asks Finder to move removed items to the Trash and reads login items.</string>
+    <key>NSDesktopFolderUsageDescription</key>
+    <string>Mole looks for installer files and measures folder sizes here.</string>
+    <key>NSDocumentsFolderUsageDescription</key>
+    <string>Mole looks for installer files and measures folder sizes here.</string>
+    <key>NSDownloadsFolderUsageDescription</key>
+    <string>Mole looks for installer files and measures folder sizes here.</string>
+    <key>NSRemovableVolumesUsageDescription</key>
+    <string>Mole can analyze and clean external volumes you choose.</string>
+</dict>
+</plist>
