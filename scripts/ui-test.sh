@@ -33,7 +33,9 @@ row() { ui tree | awk -F'\t' -v want="$1" '$1 ~ /^menu\.row\./ && index($3, want
 # check <name> <function>: a failed step fails the check, not the whole run.
 check() {
     local name="$1" log start=$SECONDS
-    if log="$(set -e; "$2" 2>&1)"; then
+    # Not inside `if`: bash ignores `set -e` there.
+    log="$(set -e; "$2" 2>&1)"
+    if [[ $? -eq 0 ]]; then
         echo "PASS  $name ($((SECONDS - start))s)" | tee -a "$RESULTS"
     else
         echo "FAIL  $name: $log" | tee -a "$RESULTS"

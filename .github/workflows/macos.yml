@@ -11,26 +11,52 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# macOS 26 on Intel x64: https://github.com/actions/runner-images
 jobs:
-  test:
-    # macOS 26 on Intel x64: https://github.com/actions/runner-images
+  unit:
+    runs-on: macos-26-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        id: cache
+        with:
+          path: .build
+          key: unit-${{ hashFiles('Package.*') }}
+      - run: swift test --arch x86_64
+      # Saved even when a later step fails, so the terminal library is compiled only once.
+      - uses: actions/cache/save@v4
+        if: always() && steps.cache.outputs.cache-hit != 'true'
+        with:
+          path: .build
+          key: unit-${{ hashFiles('Package.*') }}
+
+  app:
     runs-on: macos-26-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - uses: actions/cache/restore@v4
+        id: cache
+        with:
+          path: .build
+          key: app-${{ hashFiles('Package.*') }}
       - name: Environment
         run: sw_vers; uname -m; swift --version
       - name: Build app
         run: scripts/build-app.sh
-      - name: Keep the build
-        uses: actions/upload-artifact@v4
+      # Saved even when a later step fails, so the terminal library is compiled only once.
+      - uses: actions/cache/save@v4
+        if: always() && steps.cache.outputs.cache-hit != 'true'
+        with:
+          path: .build
+          key: app-${{ hashFiles('Package.*') }}
+      - uses: actions/upload-artifact@v4
         with:
           name: app
           path: build/*.zip
-      - name: Unit tests
-        run: swift test --arch x86_64
       - name: Feature tests in the real app, against the real Mole CLI
         run: scripts/ui-test.sh build/ui-test
       - name: Keep screenshots and logs

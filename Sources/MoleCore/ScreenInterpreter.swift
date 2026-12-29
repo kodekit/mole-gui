@@ -20,7 +20,7 @@ public struct SelectionMenu: Equatable, Sendable {
 
         /// Mole pads columns with spaces; the first column is the item, the rest describe it.
         public var columns: [String] {
-            label.replacing(/^[─├┌└] /, with: "")
+            label.replacing(#/^[─├┌└]\s/#, with: "")
                 .replacing(" | ", with: "  ")
                 .split(separator: /\s{2,}/)
                 .map { $0.trimmingCharacters(in: .whitespaces) }
