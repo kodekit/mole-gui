@@ -92,6 +92,9 @@ struct UninstallPage: View {
         guard !isLoading else { return }
         isLoading = true
         defer { isLoading = false }
+        // Listing takes Mole a while; apps that were just removed disappear right away.
+        model.installedApps.removeAll { !FileManager.default.fileExists(atPath: $0.path) }
+        selection.formIntersection(apps.map(\.id))
         do {
             model.installedApps = try await model.json([InstalledApp].self, .listApps)
             selection.formIntersection(apps.map(\.id))

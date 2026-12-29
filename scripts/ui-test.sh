@@ -28,6 +28,14 @@ shot() { SHOT=$((SHOT + 1)); sleep "${2:-0.6}"; ui shot "$OUT/$(printf %02d $SHO
 go() { ui click "sidebar.$1" && ui wait page.title; }
 finish() { ui wait session.done "${1:-300}"; }
 succeeded() { finish "${1:-300}" && [[ "$(ui text session.result)" != *"stopped with status"* ]]; }
+# Previews ask the same questions as the real run. Accepts them until the command ends.
+confirm_all() {
+    for _ in {1..90}; do
+        ui wait session.done 1 2> /dev/null && return
+        ui click menu.confirm 1 2> /dev/null || ui click prompt.confirm 1 2> /dev/null || true
+    done
+    return 1
+}
 done_() { ui click session.done && ui gone session.done; }
 row() { ui tree | awk -F'\t' -v want="$1" '$1 ~ /^menu\.row\./ && index($3, want) { print $1; exit }'; }
 
@@ -131,10 +139,7 @@ uninstall_app() {
     ui click "app.Mole Test Dummy"
     shot uninstall
     ui click uninstall.preview; ui wait session.stop 10
-    for _ in {1..90}; do
-        ui wait session.done 1 2> /dev/null && break
-        ui click prompt.confirm 1 2> /dev/null || true
-    done
+    confirm_all
     [[ -d "/Applications/Mole Test Dummy.app" ]]
     done_
     ui type uninstall.search "Mole Test"; ui wait "app.Mole Test Dummy" 300
@@ -142,7 +147,8 @@ uninstall_app() {
     ui wait prompt.confirm 90; shot uninstall-review
     ui click prompt.confirm; succeeded 180; shot uninstall-result; done_
     # The full list with every icon must not block the window.
-    ui wait uninstall.search 5; shot uninstall-list 3
+    ui wait uninstall.search 5; ui gone "app.Mole Test Dummy" 10
+    ui type uninstall.search ""; shot uninstall-list 4
     [[ ! -d "/Applications/Mole Test Dummy.app" ]]
     [[ ! -e "$HOME/Library/Application Support/com.example.moledummy" ]]
 }
@@ -160,7 +166,8 @@ optimize_real() { go optimize; ui click optimize.run; ui wait session.stop 10; s
 status() { go status; ui wait status.health 40; shot status 5; }
 purge() {
     go purge; shot purge
-    ui click purge.preview; succeeded 180; done_
+    ui click purge.preview; ui wait menu.row.0 180; confirm_all; shot purge-preview; done_
+    [[ -d "$HOME/Projects/old-app/node_modules" ]]
     ui click purge.run; ui wait menu.row.0 180
     local target; target="$(row old-app)"
     [[ -n "$target" ]]
