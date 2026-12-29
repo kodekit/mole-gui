@@ -95,16 +95,16 @@ private func frame(_ text: String, cursorRow: Int? = nil) -> ScreenFrame {
 }
 
 @Suite struct PromptTests {
-    private func prompt(_ text: String) -> Prompt? { ScreenInterpreter.prompt(in: frame(text)) }
+    private func parse(_ text: String) -> Prompt? { ScreenInterpreter.prompt(in: frame(text)) }
 
     @Test func systemClean() throws {
-        let prompt = try #require(prompt("➤ System caches need sudo. Enter continue, Space skip: "))
+        let prompt = try #require(parse("➤ System caches need sudo. Enter continue, Space skip: "))
         #expect(prompt.message == "System caches need sudo.")
         #expect(prompt.choices.map(\.input) == ["\r", " ", "\u{1B}"])
     }
 
     @Test func uninstallOffersPersonalData() throws {
-        let prompt = try #require(prompt("""
+        let prompt = try #require(parse("""
         Personal data to remove, press D to choose:
           ✓ ~/Library/Preferences/com.demo.plist
 
@@ -116,19 +116,19 @@ private func frame(_ text: String, cursorRow: Int? = nil) -> ScreenFrame {
     }
 
     @Test func removeMole() throws {
-        let prompt = try #require(prompt("➤ Press Enter to confirm, ESC to cancel: "))
+        let prompt = try #require(parse("➤ Press Enter to confirm, ESC to cancel: "))
         #expect(prompt.message == "Confirm to continue")
         #expect(prompt.choices.last?.input == "\u{1B}")
     }
 
     @Test func completionUsesQToCancel() throws {
-        let prompt = try #require(prompt("➤ Enable completion for zsh? Enter confirm / Q cancel: "))
+        let prompt = try #require(parse("➤ Enable completion for zsh? Enter confirm / Q cancel: "))
         #expect(prompt.message == "Enable completion for zsh?")
         #expect(prompt.choices.last?.input == "q")
     }
 
     @Test func password() throws {
-        let prompt = try #require(prompt("➤ System cleanup requires admin access\n➤ Enter your credentials:\nPassword:"))
+        let prompt = try #require(parse("➤ System cleanup requires admin access\n➤ Enter your credentials:\nPassword:"))
         #expect(prompt.kind == .password)
         #expect(prompt.message == "System cleanup requires admin access")
     }

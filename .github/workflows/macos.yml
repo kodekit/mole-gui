@@ -7,10 +7,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 # macOS 26 on Intel x64: https://github.com/actions/runner-images
 jobs:
   unit:
