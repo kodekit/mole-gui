@@ -33,7 +33,6 @@ struct OverviewPage: View {
             }
         }
         .foregroundStyle(.secondary)
-        .padding(.top, -14)
     }
 
     private var cards: some View {
@@ -206,7 +205,7 @@ struct SessionResult: View {
     let session: HistoryReport.Session
 
     var body: some View {
-        let healthy = session.ended && session.failures == 0
+        let healthy = !session.wasInterrupted && session.failures == 0
         HStack(spacing: 6) {
             Image(systemName: healthy ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                 .foregroundStyle(healthy ? Color.mole : .orange)

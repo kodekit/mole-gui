@@ -94,8 +94,9 @@ case "click":
         fail("\(argument(1)) is missing or disabled")
     }
     let result = AXUIElementPerformAction(element, kAXPressAction as CFString)
-    // A press that opens a modal panel reports cannotComplete although it worked.
-    if result != .success, result != .cannotComplete { fail("press \(argument(1)) failed: \(result.rawValue)") }
+    // A press that opens a modal panel, or closes the dialog the button is in, reports an
+    // error although it worked. The next step of the test shows whether it did.
+    if ![.success, .cannotComplete, .attributeUnsupported, .invalidUIElement].contains(result) { fail("press \(argument(1)) failed: \(result.rawValue)") }
 case "disabled":
     guard let element = poll(5, { find(argument(1)) }) else { fail("\(argument(1)) is missing") }
     if isEnabled(element) { fail("\(argument(1)) is enabled") }

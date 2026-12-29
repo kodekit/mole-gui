@@ -65,11 +65,21 @@ public enum ShellEnvironment {
         let shell = base["SHELL"] ?? "/bin/zsh"
         let marker = "__MOLE_GUI_PATH__"
         let script = "printf '%s' \(marker); /usr/bin/printenv PATH; printf '%s' \(marker)"
-        let output = try? await runner.run(
-            URL(fileURLWithPath: shell), ["-ilc", script], environment: base, timeout: .seconds(5)
-        )
-        let parts = output.map { String(decoding: $0.stdout, as: UTF8.self).components(separatedBy: marker) } ?? []
-        let shellPath = parts.count >= 3 ? parts[1].trimmingCharacters(in: .whitespacesAndNewlines) : nil
+        // A shell profile can start background programs that keep the output open, so the wait
+        // for the answer is limited separately from the shell itself.
+        let (answers, answer) = AsyncStream.makeStream(of: String?.self)
+        Task {
+            let output = try? await runner.run(
+                URL(fileURLWithPath: shell), ["-ilc", script], environment: base, timeout: .seconds(5)
+            )
+            let parts = output.map { String(decoding: $0.stdout, as: UTF8.self).components(separatedBy: marker) } ?? []
+            answer.yield(parts.count >= 3 ? parts[1].trimmingCharacters(in: .whitespacesAndNewlines) : nil)
+        }
+        Task {
+            try? await Task.sleep(for: .seconds(6))
+            answer.yield(nil)
+        }
+        let shellPath = await answers.first { _ in true } ?? nil
         return compose(base: base, shellPath: shellPath)
     }
 

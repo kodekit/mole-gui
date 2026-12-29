@@ -184,11 +184,14 @@ public struct HistoryReport: Decodable, Sendable {
         public var isPreview: Bool { command.hasSuffix("-dry-run") }
         public var baseCommand: String { isPreview ? String(command.dropLast("-dry-run".count)) : command }
         public var ended: Bool { !(endedAt ?? "").isEmpty }
+        /// Mole marks the end of these commands. Others, such as `installer`, only log what they removed.
+        private static let commandsLoggingTheirEnd: Set = ["clean", "purge", "optimize", "uninstall", "slim"]
+        public var wasInterrupted: Bool { !ended && Self.commandsLoggingTheirEnd.contains(baseCommand) }
         public var failures: Int { (actions?.failed ?? 0) + (failedTasks ?? 0) }
 
         /// "4.50GB (97 items)", the counts Mole logged for the run.
         public var resultLabel: String {
-            guard ended else { return "Did not finish" }
+            guard !wasInterrupted else { return "Did not finish" }
             let count = items ?? 0
             let size = size ?? ""
             let hasSize = !size.isEmpty && ByteFormat.bytes(size) != 0

@@ -45,7 +45,7 @@ check() {
         ui tree > "$OUT/failed-$2.txt" 2>&1
         echo "::group::Screen and main thread when \"$name\" failed"
         head -60 "$OUT/failed-$2.txt"
-        sed -n '/Call graph/,/^    [0-9]* Thread/p' "$OUT/failed-$2-sample.txt" | head -70 | cut -c1-200
+        grep -A 70 "Call graph" "$OUT/failed-$2-sample.txt" | cut -c1-200
         echo "::endgroup::"
         ui shot "$OUT/failed-$2.png"
         restart_app
@@ -64,7 +64,9 @@ restart_app() {
 make_fixtures() {
     mkdir -p "$HOME/Library/Caches/com.example.moletest" "$HOME/Projects/old-app/node_modules/pkg" "$HOME/Downloads"
     dd if=/dev/zero of="$HOME/Library/Caches/com.example.moletest/blob" bs=1m count=20 2> /dev/null
-    echo '{}' > "$HOME/Projects/old-app/package.json"
+    # Mole keeps node_modules it cannot restore: a lock file and npm's install record are needed.
+    echo '{}' | tee "$HOME/Projects/old-app/package.json" "$HOME/Projects/old-app/package-lock.json" \
+        "$HOME/Projects/old-app/node_modules/.package-lock.json" > /dev/null
     dd if=/dev/zero of="$HOME/Projects/old-app/node_modules/pkg/blob" bs=1m count=30 2> /dev/null
     find "$HOME/Projects/old-app" -exec touch -t 202501010000 {} +
     dd if=/dev/zero of="$HOME/Downloads/MoleTestInstaller.dmg" bs=1m count=12 2> /dev/null
@@ -124,8 +126,9 @@ clean_real() {
     [[ ! -e "$HOME/Library/Caches/com.example.moletest/blob" ]]
 }
 uninstall_app() {
-    go uninstall; ui wait "app.Mole Test Dummy" 90
-    ui type uninstall.search "Mole Test"; ui click "app.Mole Test Dummy"
+    # Rows outside the visible part of a list do not exist for Accessibility, so search first.
+    go uninstall; ui type uninstall.search "Mole Test"; ui wait "app.Mole Test Dummy" 300
+    ui click "app.Mole Test Dummy"
     shot uninstall
     ui click uninstall.preview; ui wait session.stop 10
     for _ in {1..90}; do
@@ -134,8 +137,9 @@ uninstall_app() {
     done
     [[ -d "/Applications/Mole Test Dummy.app" ]]
     done_
-    ui wait "app.Mole Test Dummy" 90
-    ui click uninstall.run; ui wait prompt.confirm 90; shot uninstall-review
+    ui type uninstall.search "Mole Test"; ui wait "app.Mole Test Dummy" 300
+    ui click uninstall.run 5 2> /dev/null || { ui click "app.Mole Test Dummy"; ui click uninstall.run; }
+    ui wait prompt.confirm 90; shot uninstall-review
     ui click prompt.confirm; succeeded 180; shot uninstall-result; done_
     [[ ! -d "/Applications/Mole Test Dummy.app" ]]
     [[ ! -e "$HOME/Library/Application Support/com.example.moledummy" ]]
@@ -185,10 +189,12 @@ touchid() { go settings; ui click touchid.status; succeeded 30; shot touchid; do
 completion() { go settings; ui click completion.preview; succeeded 30; done_; }
 update() { go settings; ui click settings.update; succeeded 300; shot update; done_; ui wait settings.version 60; }
 password() {
-    # From here on sudo asks for a password, as on a normal Mac.
-    sudo dscl . -passwd "/Users/$USER" "$CI_PASSWORD"
-    sudo sh -c 'grep -rl NOPASSWD /etc/sudoers /etc/sudoers.d 2> /dev/null | while read -r f; do sed -i "" "s/NOPASSWD://" "$f"; done'
+    # From here on sudo asks for a password, as on a normal Mac. It checks root's, because
+    # the password of the runner's own account is not known.
+    sudo dscl . -passwd /Users/root "$CI_PASSWORD"
+    printf 'Defaults rootpw\n%s ALL=(ALL) PASSWD: ALL\n' "$USER" | sudo tee /etc/sudoers.d/zz-mole-gui-test > /dev/null
     sudo -k
+    if sudo -n true 2> /dev/null; then echo "sudo still works without a password"; false; fi
     go optimize; ui click optimize.run; ui wait prompt.password 90; shot password
     ui type prompt.password "$CI_PASSWORD"; ui click prompt.authenticate
     succeeded 600; done_

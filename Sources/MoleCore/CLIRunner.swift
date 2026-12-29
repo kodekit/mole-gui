@@ -122,7 +122,12 @@ private final class ChildProcess: @unchecked Sendable {
     func terminate() {
         lock.withLock {
             cancelled = true
-            if launched, process.isRunning { process.terminate() }
+            guard launched, process.isRunning else { return }
+            process.terminate()
+        }
+        // Interactive shells ignore SIGTERM.
+        DispatchQueue.global().asyncAfter(deadline: .now() + 2) { [self] in
+            if process.isRunning { kill(process.processIdentifier, SIGKILL) }
         }
     }
 

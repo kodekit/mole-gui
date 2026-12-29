@@ -126,11 +126,11 @@ import Testing
     }
 
     @Test func historyLabels() throws {
-        let json = #"{"logs":{},"limit":5,"sessions":[{"command":"clean-dry-run","run_id":"1","started_at":"2026-12-29 13:58:00","ended_at":"2026-12-29 13:59:00","items":84,"size":"4.80GB","failed_tasks":0,"actions":{"removed":0}},{"command":"purge","started_at":"x","ended_at":"","items":0,"size":""},{"command":"optimize","started_at":"x","ended_at":"y","items":0,"size":"0B","actions":{"rebuilt":3}}],"deletions":[{"timestamp":"t","mode":"trash","status":"ok","size_kb":null,"path":"/x"}]}"#
+        let json = #"{"logs":{},"limit":5,"sessions":[{"command":"clean-dry-run","run_id":"1","started_at":"2026-12-29 13:58:00","ended_at":"2026-12-29 13:59:00","items":84,"size":"4.80GB","failed_tasks":0,"actions":{"removed":0}},{"command":"purge","started_at":"x","ended_at":"","items":0,"size":""},{"command":"optimize","started_at":"x","ended_at":"y","items":0,"size":"0B","actions":{"rebuilt":3}},{"command":"installer","started_at":"x","ended_at":"","items":0,"size":"","actions":{"removed":1}}],"deletions":[{"timestamp":"t","mode":"trash","status":"ok","size_kb":null,"path":"/x"}]}"#
         let history = try MoleJSON.decoder.decode(HistoryReport.self, from: Data(json.utf8))
         #expect(history.sessions[0].isPreview)
         #expect(history.sessions[0].baseCommand == "clean")
-        #expect(history.sessions.map(\.resultLabel) == ["4.80GB (84 items)", "Did not finish", "3 changes"])
+        #expect(history.sessions.map(\.resultLabel) == ["4.80GB (84 items)", "Did not finish", "3 changes", "1 change"])
     }
 }
 
