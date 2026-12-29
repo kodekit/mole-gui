@@ -24,7 +24,11 @@ FAILED=0
 SHOT=0
 
 ui() { "$DRIVER" "$@"; }
-shot() { SHOT=$((SHOT + 1)); sleep "${2:-0.6}"; ui shot "$OUT/$(printf %02d $SHOT)-$1.png"; }
+shot() { SHOT=$((SHOT + 1)); sleep "${2:-0.6}"
+    local file; file="$OUT/$(printf %02d $SHOT)-$1.png"
+    # The window server sometimes refuses a capture right after a redraw.
+    ui shot "$file" 2> /dev/null || { sleep 1; ui shot "$file"; }
+}
 go() { ui click "sidebar.$1" && ui wait page.title; }
 finish() { ui wait session.done "${1:-300}"; }
 succeeded() { finish "${1:-300}" && [[ "$(ui text session.result)" != *"stopped with status"* ]]; }
@@ -163,6 +167,7 @@ analyzer() {
 optimize_preview() { go optimize; shot optimize; ui click optimize.preview; succeeded 300; shot optimize-preview; done_; }
 optimize_whitelist() { go optimize; ui click optimize.whitelist; ui wait menu.row.0 30; shot optimize-exclusions; ui click menu.cancel; finish 20; done_; }
 optimize_real() { go optimize; ui click optimize.run; ui wait session.stop 10; succeeded 600; shot optimize-result; done_; }
+app_icons() { go uninstall; ui wait uninstall.search; ui wait app.IDLE 200; shot app-icons-early 1; shot app-icons 25; }
 status() { go status; ui wait status.health 40; shot status 5; }
 purge() {
     go purge; shot purge
@@ -246,6 +251,7 @@ else
     check "Settings: update Mole" update
     check "Settings: remove preview" remove_preview
     check "Disk Analyzer" analyzer
+    check "Uninstall: app icons" app_icons
 fi
 
 pkill -x MoleGUI
