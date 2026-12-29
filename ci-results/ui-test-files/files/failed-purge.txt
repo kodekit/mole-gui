@@ -1,0 +1,107 @@
+main	AXWindow	Mole GUI
+page.title	AXStaticText	Project Purge
+sidebar.overview	AXButton	Overview
+checkmark.circle.fill	AXImage	Selected
+session.done	AXButton	Done
+sidebar.clean	AXButton	Clean
+session.result	AXStaticText	Finished
+sidebar.uninstall	AXButton	Uninstall
+sidebar.analyzer	AXButton	Disk Analyzer
+sidebar.optimize	AXButton	Optimize
+sidebar.status	AXButton	System Status
+sidebar.purge	AXButton	Project Purge
+sidebar.installers	AXButton	Installers
+sidebar.slim	AXButton	Slim
+sidebar.history	AXButton	History
+sidebar.terminal	AXButton	Terminal
+sidebar.settings	AXButton	Settings
+_aboutThisMacRequested:	AXMenuItem	About This Mac
+_systemInformationRequested:	AXMenuItem	System Information
+_systemSettingsRequested:	AXMenuItem	System Settings…, 1 update
+_appStoreRequested:	AXMenuItem	App Store
+_recentsRequested:	AXMenuItem	Recent Items
+_recentItemRequested:	AXMenuItem	Mole GUI
+_recentItemRequested:	AXMenuItem	Show “Mole GUI” in Finder
+_clearRecentItemsRequested:	AXMenuItem	Clear Menu
+_forceQuitPanelRequested:	AXMenuItem	Force Quit…
+_forceQuitRequested:	AXMenuItem	Force Quit Mole GUI
+_sleepRequested:	AXMenuItem	Sleep
+_restartRequested:	AXMenuItem	Restart…
+_restartNowRequested:	AXMenuItem	Restart
+_shutDownRequested:	AXMenuItem	Shut Down…
+_shutDownNowRequested:	AXMenuItem	Shut Down
+_lockScreenRequested:	AXMenuItem	Lock Screen
+_logOutRequested:	AXMenuItem	Log Out runner…
+_logOutNowRequested:	AXMenuItem	Log Out runner
+orderFrontStandardAboutPanel:	AXMenuItem	About Mole GUI
+menuAction:	AXMenuItem	Settings…
+_processRequest:	AXMenuItem	Activity Monitor
+_processRequest:	AXMenuItem	Allocations & Leaks
+_processRequest:	AXMenuItem	File Activity
+_processRequest:	AXMenuItem	System Trace
+_processRequest:	AXMenuItem	Time Profile Active Application
+_processRequest:	AXMenuItem	Time Profile App Under Mouse
+_processRequest:	AXMenuItem	Time Profile Entire System
+_processRequest:	AXMenuItem	Toggle Instruments Recording
+_configureServicesMenu:	AXMenuItem	Services Settings…
+hide:	AXMenuItem	Hide Mole GUI
+hideOtherApplications:	AXMenuItem	Hide Others
+unhideAllApplications:	AXMenuItem	disabled Show All
+terminate:	AXMenuItem	Quit Mole GUI
+undo:	AXMenuItem	disabled Undo
+redo:	AXMenuItem	disabled Redo
+cut:	AXMenuItem	disabled Cut
+copy:	AXMenuItem	disabled Copy
+paste:	AXMenuItem	disabled Paste
+delete:	AXMenuItem	disabled Delete
+selectAll:	AXMenuItem	disabled Select All
+_NSMenuItemAutoFillIdentifier	AXMenuItem	AutoFill
+_handleInsertFromContactsCommand:	AXMenuItem	disabled Contact…
+_handleInsertFromPasswordsCommand:	AXMenuItem	disabled Passwords…
+_handleInsertFromCreditCardsCommand:	AXMenuItem	disabled Credit Card…
+startDictation:	AXMenuItem	Start Dictation…
+orderFrontCharacterPalette:	AXMenuItem	Emoji & Symbols
+toggleFullScreen:	AXMenuItem	Enter Full Screen
+menuAction:	AXMenuItem	Overview
+menuAction:	AXMenuItem	Clean
+menuAction:	AXMenuItem	Uninstall
+menuAction:	AXMenuItem	Disk Analyzer
+menuAction:	AXMenuItem	Optimize
+menuAction:	AXMenuItem	System Status
+menuAction:	AXMenuItem	Project Purge
+menuAction:	AXMenuItem	Installers
+menuAction:	AXMenuItem	Slim
+menuAction:	AXMenuItem	History
+menuAction:	AXMenuItem	Terminal
+performClose:	AXMenuItem	Close
+closeAll:	AXMenuItem	Close All
+performMiniaturize:	AXMenuItem	Minimize
+miniaturizeAll:	AXMenuItem	Minimize All
+performZoom:	AXMenuItem	Zoom
+zoomAll:	AXMenuItem	Zoom All
+_zoomFill:	AXMenuItem	Fill
+_zoomCenter:	AXMenuItem	Center
+_zoomLeft:	AXMenuItem	Left
+_zoomRight:	AXMenuItem	Right
+_zoomTop:	AXMenuItem	Top
+_zoomBottom:	AXMenuItem	Bottom
+_zoomTopLeft:	AXMenuItem	Top Left
+_zoomTopRight:	AXMenuItem	Top Right
+_zoomBottomLeft:	AXMenuItem	Bottom Left
+_zoomBottomRight:	AXMenuItem	Bottom Right
+_zoomLeftAndRight:	AXMenuItem	Left & Right
+_zoomLeftThreeUp:	AXMenuItem	Left & Quarters
+_zoomRightAndLeft:	AXMenuItem	Right & Left
+_zoomRightThreeUp:	AXMenuItem	Right & Quarters
+_zoomTopAndBottom:	AXMenuItem	Top & Bottom
+_zoomTopThreeUp:	AXMenuItem	Top & Quarters
+_zoomBottomAndTop:	AXMenuItem	Bottom & Top
+_zoomBottomThreeUp:	AXMenuItem	Bottom & Quarters
+_zoomQuarters:	AXMenuItem	Quarters
+_zoomUntile:	AXMenuItem	disabled Return to Previous Size
+_tileLeft:	AXMenuItem	Left of Screen
+_tileRight:	AXMenuItem	Right of Screen
+_removeWindowFromStageManagerSet:	AXMenuItem	disabled Remove Window from Set
+arrangeInFront:	AXMenuItem	Bring All to Front
+alternateArrangeInFront:	AXMenuItem	Arrange in Front
+showHelp:	AXMenuItem	Mole GUI Help

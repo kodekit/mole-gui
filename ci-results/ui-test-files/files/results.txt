@@ -1,0 +1,15 @@
+PASS  Install Mole from the app (34s)
+PASS  System Status, live (8s)
+FAIL  Uninstall: preview and real run (100s): UIDriver: app.Mole Test Dummy did not appear
+FAIL  Project Purge: preview, choose, real run (190s): UIDriver: menu.row.0 did not appear
+PASS  Project Purge: scan folders (7s)
+PASS  Installers: choose, real run (15s)
+PASS  Slim: explained and disabled on Intel (2s)
+PASS  History (5s)
+PASS  Terminal (5s)
+PASS  Settings: version (3s)
+PASS  Settings: Touch ID status (2s)
+PASS  Settings: completion preview (1s)
+PASS  Settings: update Mole (3s)
+PASS  Settings: remove preview (6s)
+PASS  Disk Analyzer (68s)
