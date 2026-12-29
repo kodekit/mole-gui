@@ -1,0 +1,75 @@
+name: macOS Intel
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# macOS 26 on Intel x64: https://github.com/actions/runner-images
+jobs:
+  unit:
+    runs-on: macos-26-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .build
+          key: unit-swiftterm-1.99.6
+      - run: swift test --arch x86_64
+
+  build:
+    runs-on: macos-26-intel
+    timeout-minutes: 25
+    outputs:
+      key: ${{ steps.key.outputs.key }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: key
+        run: echo "key=build-${{ hashFiles('Sources/**', 'Resources/**', 'Tools/**', 'Package.swift', 'VERSION', 'scripts/build-app.sh') }}" >> "$GITHUB_OUTPUT"
+      # Same sources, same app: only changed code is built again.
+      - uses: actions/cache@v4
+        id: built
+        with:
+          path: build
+          key: ${{ steps.key.outputs.key }}
+      - uses: actions/cache@v4
+        if: steps.built.outputs.cache-hit != 'true'
+        with:
+          path: .build
+          key: app-swiftterm-1.99.6
+      - if: steps.built.outputs.cache-hit != 'true'
+        run: |
+          scripts/build-app.sh
+          swift build -c release --arch x86_64 --product UIDriver
+          cp "$(swift build -c release --arch x86_64 --show-bin-path)/UIDriver" build/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app
+          path: build/*.zip
+
+  features:
+    needs: build
+    runs-on: macos-26-intel
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [system, files]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: build
+          key: ${{ needs.build.outputs.key }}
+          fail-on-cache-miss: true
+      - name: Click through the real app with the real Mole CLI
+        timeout-minutes: 20
+        run: scripts/ui-test.sh "build/ui-test/${{ matrix.group }}" ${{ matrix.group }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-test-${{ matrix.group }}
+          path: build/ui-test
