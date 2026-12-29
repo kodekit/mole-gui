@@ -1,24 +1,19 @@
 main	AXWindow	Mole GUI
-page.title	AXStaticText	Project Purge
+page.title	AXStaticText	Overview
 sidebar.overview	AXButton	Overview
-session.stop	AXButton	Stop
+checkmark.circle.fill	AXImage	Selected
+session.done	AXButton	Done
 sidebar.clean	AXButton	Clean
-menu.count	AXStaticText	1 selected
-menu.action.a	AXButton	Select All
-menu.action.i	AXButton	Invert
-menu.action.x	AXButton	Skip Project
+session.result	AXStaticText	Finished
 sidebar.uninstall	AXButton	Uninstall
 sidebar.analyzer	AXButton	Disk Analyzer
 sidebar.optimize	AXButton	Optimize
 sidebar.status	AXButton	System Status
-sidebar.purge	AXBusyIndicator	Project Purge
+sidebar.purge	AXButton	Project Purge
 sidebar.installers	AXButton	Installers
 sidebar.slim	AXButton	Slim
 sidebar.history	AXButton	History
 sidebar.terminal	AXButton	Terminal
-menu.row.0	AXButton	selected ─ ~/Projects/old-app                                                                  31.5MB | node_modules | 1y
-menu.cancel	AXButton	Cancel
-menu.confirm	AXButton	Continue
 sidebar.settings	AXButton	Settings
 _aboutThisMacRequested:	AXMenuItem	About This Mac
 _systemInformationRequested:	AXMenuItem	System Information
@@ -66,7 +61,7 @@ _handleInsertFromPasswordsCommand:	AXMenuItem	disabled Passwords…
 _handleInsertFromCreditCardsCommand:	AXMenuItem	disabled Credit Card…
 startDictation:	AXMenuItem	Start Dictation…
 orderFrontCharacterPalette:	AXMenuItem	Emoji & Symbols
-toggleFullScreen:	AXMenuItem	disabled Enter Full Screen
+toggleFullScreen:	AXMenuItem	Enter Full Screen
 menuAction:	AXMenuItem	Overview
 menuAction:	AXMenuItem	Clean
 menuAction:	AXMenuItem	Uninstall
@@ -78,32 +73,34 @@ menuAction:	AXMenuItem	Installers
 menuAction:	AXMenuItem	Slim
 menuAction:	AXMenuItem	History
 menuAction:	AXMenuItem	Terminal
-performClose:	AXMenuItem	disabled Close
+performClose:	AXMenuItem	Close
 closeAll:	AXMenuItem	Close All
-performMiniaturize:	AXMenuItem	disabled Minimize
+performMiniaturize:	AXMenuItem	Minimize
 miniaturizeAll:	AXMenuItem	Minimize All
-performZoom:	AXMenuItem	disabled Zoom
+performZoom:	AXMenuItem	Zoom
 zoomAll:	AXMenuItem	Zoom All
-_zoomFill:	AXMenuItem	disabled Fill
-_zoomCenter:	AXMenuItem	disabled Center
-_zoomLeft:	AXMenuItem	disabled Left
-_zoomRight:	AXMenuItem	disabled Right
-_zoomTop:	AXMenuItem	disabled Top
-_zoomBottom:	AXMenuItem	disabled Bottom
-_zoomTopLeft:	AXMenuItem	disabled Top Left
-_zoomTopRight:	AXMenuItem	disabled Top Right
-_zoomBottomLeft:	AXMenuItem	disabled Bottom Left
-_zoomBottomRight:	AXMenuItem	disabled Bottom Right
-_zoomLeftAndRight:	AXMenuItem	disabled Left & Right
-_zoomLeftThreeUp:	AXMenuItem	disabled Left & Quarters
-_zoomRightAndLeft:	AXMenuItem	disabled Right & Left
-_zoomRightThreeUp:	AXMenuItem	disabled Right & Quarters
-_zoomTopAndBottom:	AXMenuItem	disabled Top & Bottom
-_zoomTopThreeUp:	AXMenuItem	disabled Top & Quarters
-_zoomBottomAndTop:	AXMenuItem	disabled Bottom & Top
-_zoomBottomThreeUp:	AXMenuItem	disabled Bottom & Quarters
-_zoomQuarters:	AXMenuItem	disabled Quarters
+_zoomFill:	AXMenuItem	Fill
+_zoomCenter:	AXMenuItem	Center
+_zoomLeft:	AXMenuItem	Left
+_zoomRight:	AXMenuItem	Right
+_zoomTop:	AXMenuItem	Top
+_zoomBottom:	AXMenuItem	Bottom
+_zoomTopLeft:	AXMenuItem	Top Left
+_zoomTopRight:	AXMenuItem	Top Right
+_zoomBottomLeft:	AXMenuItem	Bottom Left
+_zoomBottomRight:	AXMenuItem	Bottom Right
+_zoomLeftAndRight:	AXMenuItem	Left & Right
+_zoomLeftThreeUp:	AXMenuItem	Left & Quarters
+_zoomRightAndLeft:	AXMenuItem	Right & Left
+_zoomRightThreeUp:	AXMenuItem	Right & Quarters
+_zoomTopAndBottom:	AXMenuItem	Top & Bottom
+_zoomTopThreeUp:	AXMenuItem	Top & Quarters
+_zoomBottomAndTop:	AXMenuItem	Bottom & Top
+_zoomBottomThreeUp:	AXMenuItem	Bottom & Quarters
+_zoomQuarters:	AXMenuItem	Quarters
 _zoomUntile:	AXMenuItem	disabled Return to Previous Size
+_tileLeft:	AXMenuItem	Left of Screen
+_tileRight:	AXMenuItem	Right of Screen
 _removeWindowFromStageManagerSet:	AXMenuItem	disabled Remove Window from Set
 arrangeInFront:	AXMenuItem	Bring All to Front
 alternateArrangeInFront:	AXMenuItem	Arrange in Front
