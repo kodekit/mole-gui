@@ -167,7 +167,7 @@ analyzer() {
 optimize_preview() { go optimize; shot optimize; ui click optimize.preview; succeeded 300; shot optimize-preview; done_; }
 optimize_whitelist() { go optimize; ui click optimize.whitelist; ui wait menu.row.0 30; shot optimize-exclusions; ui click menu.cancel; finish 20; done_; }
 optimize_real() { go optimize; ui click optimize.run; ui wait session.stop 10; succeeded 600; shot optimize-result; done_; }
-app_icons() { go uninstall; ui wait uninstall.search; ui wait app.IDLE 200; shot app-icons-early 1; shot app-icons 25; }
+app_icons() { go uninstall; ui wait uninstall.search; ui wait app.IDLE 200; shot app-icons 5; }
 status() { go status; ui wait status.health 40; shot status 5; }
 purge() {
     go purge; shot purge
