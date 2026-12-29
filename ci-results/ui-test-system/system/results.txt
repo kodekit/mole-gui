@@ -1,10 +1,9 @@
-PASS  Install Mole from the app (45s)
-PASS  Overview and scan (142s)
-PASS  Clean: preview (122s)
+PASS  Install Mole from the app (37s)
+PASS  Overview and scan (153s)
+PASS  Clean: preview (136s)
 PASS  Clean: protected caches (6s)
-FAIL  Clean: real run (2s): UIDriver: press title:Clean Now failed: -25205
-PASS  Optimize: preview (22s)
-PASS  Optimize: exclusions (5s)
+PASS  Clean: real run (193s)
+PASS  Optimize: preview (15s)
+PASS  Optimize: exclusions (3s)
 PASS  Optimize: real run (14s)
-FAIL  Administrator password (0s): Permission denied. Please enter user's old password:<dscl_cmd> DS Error: -14090 (eDSAuthFailed)
-passwd: DS error: eDSAuthFailed
+PASS  Administrator password (18s)
