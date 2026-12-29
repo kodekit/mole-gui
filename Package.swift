@@ -18,7 +18,7 @@ let package = Package(
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
         // Drives the built app through Accessibility on CI. Never shipped in the bundle.
-        .executableTarget(name: "UIDriver", path: "Tools/UIDriver"),
+        .executableTarget(name: "UIDriver", path: "Tools/UIDriver", swiftSettings: [.defaultIsolation(MainActor.self)]),
         .testTarget(name: "MoleCoreTests", dependencies: ["MoleCore"]),
     ],
     swiftLanguageModes: [.v6]

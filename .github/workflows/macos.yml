@@ -22,14 +22,14 @@ jobs:
         id: cache
         with:
           path: .build
-          key: unit-${{ hashFiles('Package.*') }}
+          key: unit-swiftterm-1.99.6
       - run: swift test --arch x86_64
       # Saved even when a later step fails, so the terminal library is compiled only once.
       - uses: actions/cache/save@v4
         if: always() && steps.cache.outputs.cache-hit != 'true'
         with:
           path: .build
-          key: unit-${{ hashFiles('Package.*') }}
+          key: unit-swiftterm-1.99.6
 
   app:
     runs-on: macos-26-intel
@@ -42,7 +42,7 @@ jobs:
         id: cache
         with:
           path: .build
-          key: app-${{ hashFiles('Package.*') }}
+          key: app-swiftterm-1.99.6
       - name: Environment
         run: sw_vers; uname -m; swift --version
       - name: Build app
@@ -52,7 +52,7 @@ jobs:
         if: always() && steps.cache.outputs.cache-hit != 'true'
         with:
           path: .build
-          key: app-${{ hashFiles('Package.*') }}
+          key: app-swiftterm-1.99.6
       - uses: actions/upload-artifact@v4
         with:
           name: app
