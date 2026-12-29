@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 public struct CommandOutput: Sendable {
     public let exitCode: Int32
@@ -29,6 +30,9 @@ public enum CLIError: LocalizedError, Equatable {
 /// pseudo-terminal instead (see `SessionController` in the app target).
 public struct CLIRunner: Sendable {
     public init() {}
+
+    /// Ends every command still running. Called when the app quits, so none outlives it.
+    public static func terminateAll() { ChildProcess.terminateAll() }
 
     public func run(
         _ executable: URL, _ arguments: [String], environment: [String: String], timeout: Duration? = nil
@@ -99,6 +103,12 @@ private final class ChildProcess: @unchecked Sendable {
     private var launched = false
     private var cancelled = false
 
+    private static let running = Mutex<[ObjectIdentifier: ChildProcess]>([:])
+
+    static func terminateAll() {
+        running.withLock { Array($0.values) }.forEach { $0.terminate() }
+    }
+
     init(executable: URL, arguments: [String], environment: [String: String]) {
         process.executableURL = executable
         process.arguments = arguments
@@ -146,6 +156,7 @@ private final class ChildProcess: @unchecked Sendable {
             do { try process.run() } catch { throw CLIError.launchFailed(error.localizedDescription) }
             launched = true
         }
+        Self.running.withLock { $0[ObjectIdentifier(self)] = self }
     }
 
     /// stderr is read on its own queue: a full pipe there would block the child forever.
@@ -161,6 +172,7 @@ private final class ChildProcess: @unchecked Sendable {
     private func finish(stdout: Data, errors: ErrorDrain) -> CommandOutput {
         errors.group.wait()
         process.waitUntilExit()
+        Self.running.withLock { $0[ObjectIdentifier(self)] = nil }
         return CommandOutput(exitCode: process.terminationStatus, stdout: stdout, stderr: errors.data)
     }
 

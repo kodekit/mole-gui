@@ -139,7 +139,7 @@ public enum ScreenInterpreter {
                 choices.append(.init(label: "Choose Personal Data…", input: "d", role: .other))
             }
             choices.append(.init(label: "Cancel", input: line.contains("ESC") ? TerminalKey.escape : "q", role: .cancel))
-            let text = message(line, before: marker)
+            let text = clean(message(line, before: marker))
             return choice(text.isEmpty ? "Confirm to continue" : text, choices)
         }
         return nil

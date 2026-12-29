@@ -10,7 +10,7 @@
 //   UIDriver shot <file.png>              capture the app window
 //   UIDriver tree                         print every identified element
 //
-// <id> is an accessibility identifier, or "title:<text>" for system-drawn buttons.
+// <id> is an accessibility identifier, or "title:<text>" for a button of an open dialog.
 import AppKit
 import ApplicationServices
 
@@ -51,9 +51,14 @@ AXUIElementSetMessagingTimeout(root, 5)
 func find(_ id: String) -> AXUIElement? {
     if id.hasPrefix("title:") {
         let title = String(id.dropFirst(6))
-        return walk(root) {
-            attribute($0, kAXRoleAttribute, as: String.self) == kAXButtonRole && text(of: $0) == title
+        // Only inside a dialog: the button that opened it can have the same title.
+        let dialog = walk(root) {
+            attribute($0, kAXRoleAttribute, as: String.self) == kAXSheetRole
+                || attribute($0, kAXSubroleAttribute, as: String.self) == kAXDialogSubrole
         }
+        return dialog.flatMap { walk($0) {
+            attribute($0, kAXRoleAttribute, as: String.self) == kAXButtonRole && text(of: $0).contains(title)
+        } }
     }
     return walk(root) { attribute($0, kAXIdentifierAttribute, as: String.self) == id }
 }

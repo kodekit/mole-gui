@@ -1,4 +1,5 @@
 import AppKit
+import MoleCore
 import SwiftUI
 
 @main
@@ -56,5 +57,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         model?.session.terminateForQuit()
         model?.shell.terminateForQuit()
+        CLIRunner.terminateAll()
     }
 }

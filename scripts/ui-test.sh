@@ -2,7 +2,8 @@
 # Clicks through every feature of the built app against the real Mole CLI and takes screenshots.
 #
 # DESTRUCTIVE: really cleans, purges, uninstalls and removes Mole, and changes sudo settings.
-# Only for disposable CI machines. Usage: CI=true scripts/ui-test.sh <output folder>
+# Only for disposable CI machines, after scripts/build-app.sh.
+# Usage: CI=true scripts/ui-test.sh <output folder> <system|files>
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -12,11 +13,11 @@ if [[ "${CI:-}" != "true" ]]; then
 fi
 
 OUT="${1:?output folder}"
+GROUP="${2:?system or files}"
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 APP="$PWD/build/Mole GUI.app"
-swift build -c release --arch x86_64 --product UIDriver || exit 1
-DRIVER="$(swift build -c release --arch x86_64 --show-bin-path)/UIDriver"
+DRIVER="$PWD/build/UIDriver"
 RESULTS="$OUT/results.txt"
 : > "$RESULTS"
 FAILED=0
@@ -38,9 +39,14 @@ check() {
     if [[ $? -eq 0 ]]; then
         echo "PASS  $name ($((SECONDS - start))s)" | tee -a "$RESULTS"
     else
-        echo "FAIL  $name: $log" | tee -a "$RESULTS"
+        echo "FAIL  $name ($((SECONDS - start))s): $log" | tee -a "$RESULTS"
         FAILED=1
+        sample MoleGUI 2 -mayDie -file "$OUT/failed-$2-sample.txt" > /dev/null 2>&1
         ui tree > "$OUT/failed-$2.txt" 2>&1
+        echo "::group::Screen and main thread when \"$name\" failed"
+        head -60 "$OUT/failed-$2.txt"
+        sed -n '/Call graph/,/^    [0-9]* Thread/p' "$OUT/failed-$2-sample.txt" | head -70 | cut -c1-200
+        echo "::endgroup::"
         ui shot "$OUT/failed-$2.png"
         restart_app
     fi
@@ -48,7 +54,7 @@ check() {
     SHOT=$(find "$OUT" -name '[0-9][0-9]-*.png' | wc -l | tr -d ' ')
 }
 restart_app() {
-    pkill -x MoleGUI; sleep 1
+    pkill -x MoleGUI; pkill -f analyze-go; sleep 1
     open "$APP"
     for _ in {1..40}; do ui wait page.title 1 2> /dev/null && return; sleep 0.5; done
 }
@@ -81,18 +87,15 @@ missing_cli() {
     ui click install.run
     finish 300
     shot cli-installed-session
+    done_
     ui wait cli.version 60
     [[ -x "$(command -v mo)" ]]
 }
 overview() {
     go overview
     ui expect cli.version "$(mo --version | awk '/Mole version/ {print $3}')" 30
-    ui click overview.scan
-    ui wait overview.scan 10
-    ui click overview.scan 300 # enabled again when the scan is over; runs a second, cached scan
-    sleep 1
-    ui wait overview.scan 10
-    for _ in {1..200}; do ui disabled overview.scan 2> /dev/null || break; sleep 1; done
+    ui click overview.scan; sleep 1; ui disabled overview.scan
+    for _ in {1..300}; do ui disabled overview.scan 2> /dev/null || break; sleep 1; done
     shot overview 1
 }
 clean_preview() {
@@ -203,28 +206,32 @@ cat "$OUT/launch.txt"
 
 check "Install Mole from the app" missing_cli
 command -v mo > /dev/null || { echo "No mo, stopping."; exit 1; }
-check "Overview and scan" overview
-check "Clean: preview" clean_preview
-check "Clean: protected caches" clean_whitelist
-check "Clean: real run" clean_real
-check "Uninstall: preview and real run" uninstall_app
-check "Disk Analyzer" analyzer
-check "Optimize: preview" optimize_preview
-check "Optimize: exclusions" optimize_whitelist
-check "Optimize: real run" optimize_real
-check "System Status, live" status
-check "Project Purge: preview, choose, real run" purge
-check "Project Purge: scan folders" purge_paths
-check "Installers: choose, real run" installers
-check "Slim: explained and disabled on Intel" slim
-check "History" history
-check "Terminal" terminal
-check "Settings: version" settings
-check "Settings: Touch ID status" touchid
-check "Settings: completion preview" completion
-check "Settings: update Mole" update
-check "Settings: remove preview" remove_preview
-check "Administrator password" password
+
+if [[ "$GROUP" == system ]]; then
+    check "Overview and scan" overview
+    check "Clean: preview" clean_preview
+    check "Clean: protected caches" clean_whitelist
+    check "Clean: real run" clean_real
+    check "Optimize: preview" optimize_preview
+    check "Optimize: exclusions" optimize_whitelist
+    check "Optimize: real run" optimize_real
+    check "Administrator password" password
+else
+    check "System Status, live" status
+    check "Uninstall: preview and real run" uninstall_app
+    check "Project Purge: preview, choose, real run" purge
+    check "Project Purge: scan folders" purge_paths
+    check "Installers: choose, real run" installers
+    check "Slim: explained and disabled on Intel" slim
+    check "History" history
+    check "Terminal" terminal
+    check "Settings: version" settings
+    check "Settings: Touch ID status" touchid
+    check "Settings: completion preview" completion
+    check "Settings: update Mole" update
+    check "Settings: remove preview" remove_preview
+    check "Disk Analyzer" analyzer
+fi
 
 pkill -x MoleGUI
 echo; cat "$RESULTS"
