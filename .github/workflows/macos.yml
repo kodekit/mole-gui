@@ -73,3 +73,24 @@ jobs:
         with:
           name: ui-test-${{ matrix.group }}
           path: build/ui-test
+
+  # Development branch only, not part of release branches: commits screenshots and the app zip.
+  results:
+    needs: [build, features]
+    if: always() && github.ref_name == 'claude/project-thread-xw9z78'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: rm -rf ci-results
+      - uses: actions/download-artifact@v4
+        with:
+          path: ci-results
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -Af ci-results
+          git commit -qm "Test results for ${GITHUB_SHA::7}"
+          git pull -q --rebase
+          git push -q
